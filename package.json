@@ -1,0 +1,31 @@
+{
+  "name": "second-hand-vehicle-trend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "yarn@4.18.0",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "extract": "node scripts/extract-pdf-data.mjs",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "lint": "biome check ."
+  },
+  "dependencies": {
+    "@nuxtjs/tailwindcss": "^6.14.0",
+    "@vite-pwa/nuxt": "^1.0.4",
+    "chart.js": "^4.4.7",
+    "lucide-vue-next": "^0.468.0",
+    "nuxt": "^3.17.5",
+    "tailwindcss": "^3.4.17",
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.2.4",
+    "pdfjs-dist": "^5.4.149",
+    "typescript": "^5.7.3"
+  }
+}

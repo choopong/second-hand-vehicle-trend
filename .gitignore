@@ -1,0 +1,6 @@
+.nuxt
+.output
+node_modules
+.yarn/install-state.gz
+.DS_Store
+*.log

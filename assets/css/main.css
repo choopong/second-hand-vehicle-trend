@@ -1,0 +1,156 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --paper: #f4f3ed;
+  --paper-deep: #e9ebe2;
+  --ink: #17221d;
+  --muted: #6e7870;
+  --line: #d8ddd3;
+  --forest: #173b32;
+  --forest-soft: #dce9df;
+  --coral: #e46f5a;
+  --teal: #2b8d82;
+  --blue: #416b99;
+}
+
+html {
+  min-width: 320px;
+  background: var(--paper);
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Manrope", "Avenir Next", sans-serif;
+  font-feature-settings:
+    "ss01" 1,
+    "cv11" 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid rgba(228, 111, 90, 0.35);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: #b9d9cb;
+  color: var(--forest);
+}
+
+.paper-grid {
+  background-image:
+    linear-gradient(rgba(23, 59, 50, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(23, 59, 50, 0.045) 1px, transparent 1px);
+  background-position: center top;
+  background-size: 48px 48px;
+}
+
+.fine-grid {
+  background-image:
+    linear-gradient(rgba(23, 59, 50, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(23, 59, 50, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+.page-enter {
+  animation: page-enter 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.delay-1 {
+  animation-delay: 70ms;
+}
+
+.delay-2 {
+  animation-delay: 140ms;
+}
+
+.delay-3 {
+  animation-delay: 210ms;
+}
+
+.delay-4 {
+  animation-delay: 280ms;
+}
+
+.chart-wrap canvas {
+  display: block;
+  height: 100% !important;
+  width: 100% !important;
+}
+
+.search-menu {
+  animation: menu-in 150ms ease-out both;
+  transform-origin: top center;
+}
+
+.loading-line {
+  animation: loading-line 1.25s ease-in-out infinite;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(43, 141, 130, 0.24),
+    transparent
+  );
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes loading-line {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

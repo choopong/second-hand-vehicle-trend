@@ -30,25 +30,45 @@ const searchQuery = ref('')
 const dropdownOpen = ref(false)
 const pickerRef = ref<HTMLElement | null>(null)
 
-const fallbackModels = ['CIVIC', 'ALPHARD', 'COROLLA']
-const selectedModels = ref<string[]>([...fallbackModels])
+const fallbackModelNames = ['CIVIC', 'ALPHARD', 'COROLLA']
+const selectedModels = ref<string[]>([])
 
 const colors = ['#e46f5a', '#2b8d82', '#416b99']
 
+const formatVehicleLabel = (record: VehicleRecord) =>
+  [
+    record.brand,
+    record.model,
+    record.subModel,
+    `${record.vehicleYearStart}-${record.vehicleYearEnd}`,
+  ]
+    .filter(Boolean)
+    .join(' ')
+
 const modelOptions = computed(() => {
-  const names = new Set(
-    records.value.flatMap((record) =>
-      record.model ? [record.model] : [],
-    ),
-  )
+  const names = new Set(records.value.map(formatVehicleLabel))
   return [...names].sort((left, right) =>
     left.localeCompare(right, undefined, { sensitivity: 'base' }),
   )
 })
 
+const preferredModels = computed(() => {
+  const labels = new Set<string>()
+
+  for (const modelName of fallbackModelNames) {
+    const record = records.value.find(
+      (candidate) =>
+        candidate.model?.toLocaleLowerCase() === modelName.toLocaleLowerCase(),
+    )
+    if (record) labels.add(formatVehicleLabel(record))
+  }
+
+  return [...labels]
+})
+
 const featuredModels = computed(() => {
   const options = modelOptions.value
-  const featured = fallbackModels.filter((model) => options.includes(model))
+  const featured = preferredModels.value
   return [
     ...featured,
     ...options.filter((model) => !featured.includes(model)),
@@ -70,9 +90,10 @@ const recordsByModelYear = computed(() => {
   const grouped = new Map<string, PriceBand>()
 
   for (const record of records.value) {
-    if (!record.model) continue
+    const vehicleLabel = formatVehicleLabel(record)
+    if (!vehicleLabel) continue
 
-    const key = `${record.model}|${record.reportYear}`
+    const key = `${vehicleLabel}|${record.reportYear}`
     const existing = grouped.get(key)
 
     if (!existing) {
@@ -144,9 +165,7 @@ const formatRange = (band: PriceBand | undefined) => {
 }
 
 const resetView = () => {
-  selectedModels.value = fallbackModels
-    .filter((model) => modelOptions.value.includes(model))
-    .slice(0, 3)
+  selectedModels.value = preferredModels.value.slice(0, 3)
   searchQuery.value = ''
   dropdownOpen.value = false
 }
@@ -188,11 +207,9 @@ const loadData = async () => {
     reportYears.value = data.reports.map((report) => report.year)
     totalRecords.value = data.records.length
 
-    const availableDefaults = fallbackModels.filter((model) =>
-      modelOptions.value.includes(model),
-    )
+    const availableDefaults = preferredModels.value
     selectedModels.value = availableDefaults.length
-      ? availableDefaults
+      ? availableDefaults.slice(0, 3)
       : modelOptions.value.slice(0, 3)
   } catch (error) {
     loadError.value =

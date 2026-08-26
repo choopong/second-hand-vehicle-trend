@@ -1,5 +1,7 @@
 export interface VehicleRecord {
-  model: string
+  brand: string | null
+  model: string | null
+  subModel: string
   reportYear: number
   reportYearBuddhist: number
   vehicleYearStart: number

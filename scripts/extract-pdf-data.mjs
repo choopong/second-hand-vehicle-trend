@@ -50,11 +50,57 @@ const groupTextItemsByLine = (items) => {
   return lines
 }
 
-const parseRows = (lines, reportYear, reportYearBuddhist, source, page) => {
+const getLineText = (line) =>
+  normalizeText(line.items.map((item) => item.str).join(' '))
+
+const findBrandHeading = (lines, pageWidth, pageHeight) => {
+  const heading = lines.find((line) => {
+    if (line.y < pageHeight - 130 || line.items.length !== 1) return false
+
+    const item = line.items[0]
+    return (
+      item.x > pageWidth * 0.4 &&
+      item.x < pageWidth * 0.6 &&
+      !/\d/.test(item.str)
+    )
+  })
+
+  return heading ? getLineText(heading) : null
+}
+
+const findModelHeading = (line, pageHeight) => {
+  if (line.y >= pageHeight - 130 || line.items[0]?.x <= 100) return null
+  if (line.items.some((item) => item.x >= 300)) return null
+
+  const text = getLineText(line)
+  if (!text || /[ก-๙]/.test(text)) return null
+
+  return text
+}
+
+const parseRows = (
+  lines,
+  reportYear,
+  reportYearBuddhist,
+  source,
+  page,
+  pageWidth,
+  pageHeight,
+  state,
+) => {
   const rows = []
 
+  const brandHeading = findBrandHeading(lines, pageWidth, pageHeight)
+  if (brandHeading) state.brand = brandHeading
+
   for (const line of lines) {
-    const model = normalizeText(
+    const modelHeading = findModelHeading(line, pageHeight)
+    if (modelHeading) {
+      state.model = modelHeading
+      continue
+    }
+
+    const subModel = normalizeText(
       line.items
         .filter((item) => item.x < 300)
         .map((item) => item.str)
@@ -63,7 +109,7 @@ const parseRows = (lines, reportYear, reportYearBuddhist, source, page) => {
     const vehicleYears = getNumberTokens(line.items, 300, 400)
     const prices = getNumberTokens(line.items, 400)
 
-    if (!model || vehicleYears.length === 0 || prices.length < 2) continue
+    if (!subModel || vehicleYears.length === 0 || prices.length < 2) continue
 
     const vehicleYearStart = vehicleYears[0]
     const vehicleYearEnd = vehicleYears[1] ?? vehicleYearStart
@@ -81,7 +127,9 @@ const parseRows = (lines, reportYear, reportYearBuddhist, source, page) => {
     }
 
     rows.push({
-      model,
+      brand: state.brand,
+      model: state.model,
+      subModel,
       reportYear,
       reportYearBuddhist,
       vehicleYearStart,
@@ -103,13 +151,24 @@ const extractReport = async (filename) => {
   const document = await pdfjsLib.getDocument({ data, useSystemFonts: true })
     .promise
   const records = []
+  const state = { brand: null, model: null }
 
   for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
     const page = await document.getPage(pageNumber)
     const content = await page.getTextContent()
     const lines = groupTextItemsByLine(content.items)
+    const viewport = page.getViewport({ scale: 1 })
     records.push(
-      ...parseRows(lines, reportYear, reportYearBuddhist, filename, pageNumber),
+      ...parseRows(
+        lines,
+        reportYear,
+        reportYearBuddhist,
+        filename,
+        pageNumber,
+        viewport.width,
+        viewport.height,
+        state,
+      ),
     )
   }
 
@@ -117,7 +176,9 @@ const extractReport = async (filename) => {
     ...new Map(
       records.map((record) => [
         [
+          record.brand,
           record.model,
+          record.subModel,
           record.reportYear,
           record.vehicleYearStart,
           record.vehicleYearEnd,

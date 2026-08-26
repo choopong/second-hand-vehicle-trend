@@ -36,7 +36,11 @@ const selectedModels = ref<string[]>([...fallbackModels])
 const colors = ['#e46f5a', '#2b8d82', '#416b99']
 
 const modelOptions = computed(() => {
-  const names = new Set(records.value.map((record) => record.model))
+  const names = new Set(
+    records.value.flatMap((record) =>
+      record.model ? [record.model] : [],
+    ),
+  )
   return [...names].sort((left, right) =>
     left.localeCompare(right, undefined, { sensitivity: 'base' }),
   )
@@ -66,6 +70,8 @@ const recordsByModelYear = computed(() => {
   const grouped = new Map<string, PriceBand>()
 
   for (const record of records.value) {
+    if (!record.model) continue
+
     const key = `${record.model}|${record.reportYear}`
     const existing = grouped.get(key)
 
